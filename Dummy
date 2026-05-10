@@ -1,0 +1,97 @@
+-- Put this LocalScript in StarterPlayer > StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+--========================
+-- GUI
+--========================
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DummyTeleportGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0, 260, 0, 140)
+frame.Position = UDim2.new(0.5, -130, 0.5, -70)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+frame.BorderSizePixel = 0
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = frame
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 170, 255)
+stroke.Thickness = 2
+stroke.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Parent = frame
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "Dummy Teleporter"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 24
+title.TextColor3 = Color3.new(1,1,1)
+
+local tpButton = Instance.new("TextButton")
+tpButton.Parent = frame
+tpButton.Size = UDim2.new(0.8, 0, 0, 45)
+tpButton.Position = UDim2.new(0.1, 0, 0.5, 0)
+tpButton.Text = "Teleport To Dummy?"
+tpButton.Font = Enum.Font.GothamBold
+tpButton.TextSize = 20
+tpButton.TextColor3 = Color3.new(1,1,1)
+tpButton.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 10)
+buttonCorner.Parent = tpButton
+
+-- Hover animation
+tpButton.MouseEnter:Connect(function()
+	TweenService:Create(tpButton, TweenInfo.new(0.15), {
+		BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+	}):Play()
+end)
+
+tpButton.MouseLeave:Connect(function()
+	TweenService:Create(tpButton, TweenInfo.new(0.15), {
+		BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+	}):Play()
+end)
+
+--========================
+-- Teleport
+--========================
+
+tpButton.MouseButton1Click:Connect(function()
+
+	local character = player.Character or player.CharacterAdded:Wait()
+	local hrp = character:WaitForChild("HumanoidRootPart")
+
+	local dummy = workspace.Lobby.DialogNPCs["Dummy?"]
+
+	if dummy then
+		
+		if dummy:IsA("Model") then
+			
+			local targetPart =
+				dummy:FindFirstChild("HumanoidRootPart")
+				or dummy.PrimaryPart
+				or dummy:FindFirstChildWhichIsA("BasePart")
+
+			if targetPart then
+				hrp.CFrame = targetPart.CFrame + Vector3.new(0, 3, 0)
+			end
+
+		elseif dummy:IsA("BasePart") then
+			hrp.CFrame = dummy.CFrame + Vector3.new(0, 3, 0)
+		end
+	end
+end)
